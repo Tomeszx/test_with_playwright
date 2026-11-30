@@ -1,45 +1,21 @@
 import pytest
-import collections
-from playwright.sync_api import sync_playwright, Playwright, Browser, BrowserContext, Page
+from playwright.sync_api import Page
 from page_objects.login_page import LoginPage
 
 
 @pytest.fixture(scope="session")
-def playwright():
-    with sync_playwright() as p:
-        yield p
+def base_url() -> str:
+    return "https://practicetestautomation.com"
 
 
 @pytest.fixture(scope="session")
-def browser(playwright: Playwright):
-    browser = playwright.chromium.launch(headless=False)
-    yield browser
-    browser.close()
-
-
-@pytest.fixture(scope="session")
-def context(browser: Browser):
-    context = browser.new_context()
-    yield context
-    context.close()
-
-
-@pytest.fixture(scope="session")
-def page(browser: Browser):
-    yield browser.new_page()
-    browser.close()
+def browser_type_launch_args(browser_type_launch_args):
+    return {
+        **browser_type_launch_args,
+        "headless": True,
+    }
 
 
 @pytest.fixture
-def clean_page(context, page) -> Page:
-    client = context.new_cdp_session(page)
-    client.send("Storage.clearDataForOrigin", {
-        "origin": "*",
-        "storageTypes": "all"
-    })
-    return page
-
-
-@pytest.fixture
-def login_page(clean_page: Page) -> LoginPage:
-    return LoginPage(clean_page)
+def login_page(page: Page, base_url: str) -> LoginPage:
+    return LoginPage(page, base_url=base_url)

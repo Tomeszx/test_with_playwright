@@ -7,8 +7,8 @@ from page_objects.base_page import BasePage
 
 class LoginPage(BasePage):
 
-    def __init__(self, page: Page):
-        super().__init__(page)
+    def __init__(self, page: Page, base_url: str = ""):
+        super().__init__(page, base_url)
         self.username_input = Input(page, '#username')
         self.password_input = Input(page, '#password')
         self.login_button = Button(page, '#submit')
