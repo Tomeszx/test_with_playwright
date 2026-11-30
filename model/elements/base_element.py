@@ -1,6 +1,6 @@
 from contextlib import contextmanager
 from typing import Generator, Iterator
-from playwright.sync_api import Page, Locator
+from playwright.sync_api import Page, Locator, expect
 
 class BaseElement:
     """Base Element class"""
@@ -58,8 +58,8 @@ class BaseElement:
         return self.element
 
     @property
-    def text(self) -> str:
+    def text(self) -> str | None:
         return self.element.text_content()
 
-    def get_attribute(self, name: str) -> str:
+    def get_attribute(self, name: str) -> str | None:
         return self.element.get_attribute(name)

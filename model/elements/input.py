@@ -8,7 +8,7 @@ class Input(BaseElement):
         super(Input, self).__init__(page, selector)
 
     @property
-    def value(self) -> str:
+    def value(self) -> str | None:
         return self.get_attribute('value')
 
     @value.setter
