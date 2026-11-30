@@ -1,31 +1,30 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
+*.pyo
+*.pyd
 .Python
+
+# Virtual environments
 .venv/
 venv/
-.env
-.env.*
+env/
 
-# Test and coverage artifacts
+# Test and coverage output
 .pytest_cache/
 .coverage
 htmlcov/
 allure-results/
 allure-report/
-test-results/
-playwright-report/
-screenshots/
-traces/
+artifacts/
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
 
 # Logs
 *.log
-archived_logs/
 latest_logs/
-
-# Editors and operating systems
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
+archived_logs/
