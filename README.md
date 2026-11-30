@@ -1,38 +1,47 @@
-# Playwright UI Tests
+# Playwright UI Automation Framework
 
-A small UI test automation project built with **Python**, **Playwright**, **pytest**, and **pytest-playwright**.
+A Python-based UI test automation project using **Playwright**, **pytest**, and the **Page Object Model (POM)**. The current suite verifies the login flow of the public [Practice Test Automation](https://practicetestautomation.com/practice-test-login/) demo application.
 
-The current test suite covers the login flow on the public practice application [Practice Test Automation](https://practicetestautomation.com/practice-test-login/).
+The repository is intended as a practical QA Automation portfolio project: tests are written in Python, browser interactions use Playwright's synchronous API, and failures produce diagnostic artifacts for investigation.
 
-## What is covered
+## Test coverage
 
-- Successful login with valid credentials
-- Login attempt with an incorrect password
-- Login attempt with an unknown username
-- Login attempt with only a password
-- Parameterized checks for invalid credential combinations
+- Successful login with valid practice credentials
+- Login with an invalid password
+- Login with an unknown username
+- Login with a missing username
+- Parameterized invalid credential combinations
 
-## Tech stack
+## Technology stack
 
-- Python 3.13+
-- Playwright (synchronous API)
-- pytest
-- pytest-playwright
-- uv for dependency and environment management
+| Tool | Purpose |
+|---|---|
+| Python 3.13+ | Test implementation |
+| Playwright | Browser automation and web assertions |
+| pytest | Test runner, fixtures, and parametrization |
+| pytest-playwright | Browser and page fixtures |
+| Allure Pytest | Structured test results and attachments |
+| uv | Python dependency and environment management |
+| GitHub Actions | CI execution on pushes and pull requests |
 
 ## Project structure
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── tests.yml          # CI workflow
 ├── model/
-│   └── elements/          # Reusable UI element wrappers
-├── page_objects/          # Page Object Model classes
+│   └── elements/              # Reusable wrappers around Playwright locators
+├── page_objects/
+│   ├── base_page.py           # Shared page behavior
+│   └── login_page.py          # Login page and its user actions
 ├── tests/
-│   ├── conftest.py        # Shared pytest fixtures
-│   └── test_login_pytest.py
-├── pytest.ini
-├── pyproject.toml
-└── uv.lock
+│   ├── conftest.py            # Fixtures and failure artifact collection
+│   └── test_login_pytest.py   # Login scenarios
+├── .gitignore
+├── pyproject.toml              # Dependencies and pytest configuration
+└── README.md
 ```
 
 ## Prerequisites
@@ -41,103 +50,144 @@ The current test suite covers the login flow on the public practice application 
 - [uv](https://docs.astral.sh/uv/)
 - Git
 
-Install uv if it is not already installed:
+Install uv if needed:
 
 ```bash
 pip install uv
 ```
 
-## Setup
-
-Clone the repository and move into the project directory:
+## Installation
 
 ```bash
 git clone https://github.com/Tomeszx/test_with_playwright.git
 cd test_with_playwright
-```
-
-Install the project dependencies:
-
-```bash
 uv sync
-```
-
-Install the Chromium browser used by Playwright:
-
-```bash
 uv run playwright install chromium
 ```
 
-On Linux CI machines or a fresh Linux environment, install browser system dependencies as well:
+On Linux machines, install the browser's system dependencies as well:
 
 ```bash
 uv run playwright install --with-deps chromium
 ```
 
-## Running the tests
+`uv sync` resolves the dependencies from `pyproject.toml` and creates or updates `uv.lock`. Commit the generated lockfile when dependency versions have been resolved in your development environment so that future installations can be reproduced.
 
-Run the complete test suite:
+## Running tests
+
+Run the complete suite:
 
 ```bash
 uv run pytest
 ```
 
-Run tests with more detailed output:
+Run with verbose output:
 
 ```bash
 uv run pytest -v
 ```
 
-Run a single test module:
+Run a specific test module:
 
 ```bash
 uv run pytest tests/test_login_pytest.py
 ```
 
-Run one test by its name:
+Run tests matching part of a test name:
 
 ```bash
 uv run pytest -k successful_login
 ```
 
-## Configuration
+Run only smoke tests:
 
-The target application URL is configured through the `BASE_URL` environment variable. If it is not set, tests use:
-
-```text
-https://practicetestautomation.com
+```bash
+uv run pytest -m smoke
 ```
 
-Example:
+Run the regression suite:
+
+```bash
+uv run pytest -m regression
+```
+
+## Configuration
+
+The target application can be changed with `BASE_URL`. The default is `https://practicetestautomation.com`.
 
 ```bash
 BASE_URL=https://practicetestautomation.com uv run pytest
 ```
 
-The browser runs in headless mode by default through the shared pytest fixture configuration.
+The browser runs headlessly by default. To run it with a visible browser window:
 
-## Design
+```bash
+HEADLESS=false uv run pytest
+```
 
-The project uses the Page Object Model (POM):
+## Reports and debugging failed tests
 
-- `BasePage` contains shared page-level behavior.
-- `LoginPage` exposes the login page's elements and user actions.
-- `model/elements` contains lightweight wrappers around Playwright locators.
-- `tests` contains test scenarios and assertions.
+### Allure report
 
-Assertions are made with Playwright's `expect` API, which provides retrying assertions for UI state.
+The Allure Pytest plugin writes raw results to `allure-results/` on every run. Failed tests also include screenshot and Playwright trace attachments.
 
-## Notes
+If the [Allure command-line tool](https://allurereport.org/docs/install/) is installed, generate and open the HTML report:
 
-- These are end-to-end UI tests against a public practice website, so they require an internet connection.
-- The target website is outside this repository's control. A site update or temporary outage may affect test results.
-- The credentials used by the scenarios are publicly documented practice credentials, not private account credentials.
-- The project currently demonstrates a focused login test suite; it is not intended to represent broad production application coverage.
+```bash
+allure generate allure-results --clean -o allure-report
+allure open allure-report
+```
 
-## Possible next improvements
+Alternatively, use:
 
-- Add CI execution for pull requests and pushes.
-- Capture screenshots and traces when a test fails.
-- Add a test report (for example, pytest-html or Allure).
-- Expand coverage to additional user journeys.
-- Prefer accessible selectors such as `get_by_role` and `get_by_label` where the application supports them.
+```bash
+allure serve allure-results
+```
+
+The Allure CLI is a separate tool; installing the Python dependency alone does not install the CLI.
+
+### Screenshots and traces
+
+When a test fails during its call phase, the framework attempts to save:
+
+- a full-page screenshot in `artifacts/`
+- a Playwright trace archive (`*-trace.zip`) in `artifacts/`
+- both files as attachments in the Allure results
+
+Open a trace locally with:
+
+```bash
+uv run playwright show-trace artifacts/<test-name>-trace.zip
+```
+
+The exact filename is based on the pytest node ID. The `artifacts/` and `allure-results/` directories are generated output and are intentionally excluded from Git.
+
+The GitHub Actions workflow uploads these directories as the `playwright-test-artifacts` artifact, including when tests fail. Download the artifact from the workflow run's **Artifacts** section.
+
+## Design notes
+
+### Page Object Model
+
+- `BasePage` contains shared page-level behavior, including navigation.
+- `LoginPage` represents the login page and exposes user-oriented actions.
+- `model/elements` contains lightweight wrappers for common element operations.
+- `tests` contains scenarios and assertions, keeping test intent separate from page interaction details.
+
+### Locator strategy
+
+Page Objects prefer accessible Playwright locators such as `get_by_label()` and `get_by_role()`. These locators express how a user or assistive technology identifies an element and are generally less coupled to the page's CSS implementation than long class selectors. A CSS locator is retained for the error message where the page exposes a stable `#error` identifier.
+
+### Assertions
+
+Tests use Playwright's `expect` API. Its assertions automatically retry until the expected state is reached or the configured timeout expires, which is more reliable than immediately reading a value and asserting it once.
+
+## Continuous integration
+
+GitHub Actions runs the suite on pushes, pull requests, and manual dispatches. The workflow installs Python dependencies and Chromium, runs pytest, and uploads Allure results plus failure artifacts even if the test step fails.
+
+## Scope and limitations
+
+- The tests run against a public demo website that is outside this repository's control. Site changes, network problems, or downtime can affect results.
+- The credentials in the scenarios are public practice credentials for the demo application, not private account credentials.
+- The current suite focuses on the login journey; it is not intended to represent broad production application coverage.
+- Screenshots and traces are collected for test-call failures. Failures during fixture setup may not have a usable page to capture.
