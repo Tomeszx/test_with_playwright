@@ -1,11 +1,14 @@
+import os
+
 import pytest
 from playwright.sync_api import Page
+
 from page_objects.login_page import LoginPage
 
 
 @pytest.fixture(scope="session")
 def base_url() -> str:
-    return "https://practicetestautomation.com"
+    return os.getenv("BASE_URL", "https://practicetestautomation.com")
 
 
 @pytest.fixture(scope="session")
