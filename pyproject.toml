@@ -1,9 +1,19 @@
 [project]
 name = "test-with-playwright"
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.13"
 dependencies = [
+    "allure-pytest>=2.15.0",
     "playwright>=1.65.2",
     "pytest>=9.2.0",
     "pytest-playwright>=0.10.0",
+]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --alluredir=allure-results --clean-alluredir"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+markers = [
+    "smoke: critical happy-path tests",
+    "regression: broader functional regression tests",
 ]
