@@ -1,29 +1,53 @@
-from playwright.sync_api import Page
+from __future__ import annotations
 
-from model.elements.button import Button
-from model.elements.element import Element
-from model.elements.input import Input
+import allure
+from playwright.sync_api import Page, expect
+
+from model.elements import Button, Element, Input
 from page_objects.base_page import BasePage
 
 
 class LoginPage(BasePage):
-    def __init__(self, page: Page, base_url: str = ""):
+    PATH = "/practice-test-login/"
+
+    def __init__(self, page: Page, base_url: str = "") -> None:
         super().__init__(page, base_url)
         self.username_input = Input(page, page.get_by_label("Username"))
         self.password_input = Input(page, page.get_by_label("Password"))
         self.login_button = Button(page, page.get_by_role("button", name="Submit"))
-        self.header_title = Element(page, page.get_by_role("heading", name="Logged In Successfully"))
         self.error_message = Element(page, page.locator("#error"))
-        self.logout_button = Button(page, page.get_by_role("link", name="Log out"))
 
-    def wait_for_page_content(self) -> None:
-        self.login_button.wait_for_clickability(timeout=5000)
+    @allure.step("Open Login Page")
+    def open_login_page(self) -> LoginPage:
+        self.open(self.PATH)
+        return self
 
-    def fill_username_field(self, value: str) -> None:
-        self.username_input.fill(value)
+    @allure.step("Fill username: {username}")
+    def fill_username(self, username: str) -> LoginPage:
+        self.username_input.fill(username)
+        return self
 
-    def fill_password_field(self, value: str) -> None:
-        self.password_input.fill(value)
+    @allure.step("Fill password")
+    def fill_password(self, password: str) -> LoginPage:
+        # Intentionally omitting '{password}' from step title to prevent leaking secrets in reports
+        self.password_input.fill(password)
+        return self
 
-    def click_login_button(self) -> None:
+    @allure.step("Click Submit button")
+    def submit(self) -> None:
         self.login_button.click()
+
+    @allure.step("Log in as '{username}'")
+    def login_as(self, username: str, password: str) -> None:
+        self.fill_username(username)
+        self.fill_password(password)
+        self.submit()
+
+    @allure.step("Verify error message is '{expected_text}'")
+    def should_show_error(self, expected_text: str) -> None:
+        expect(self.error_message.locator).to_be_visible()
+        expect(self.error_message.locator).to_have_text(expected_text)
+
+    @allure.step("Verify login form is still displayed")
+    def should_stay_on_login_page(self) -> None:
+        expect(self.login_button.locator).to_be_visible()

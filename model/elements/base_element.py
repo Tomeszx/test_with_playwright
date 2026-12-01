@@ -1,25 +1,27 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Generator, Iterator
 
 from playwright.sync_api import Locator, Page, expect
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 
 class BaseElement:
-    """Small wrapper around a Playwright Locator.
+    """Lightweight wrapper around a Playwright Locator.
 
-    Accepting Locator objects makes it possible to use accessible selectors
-    such as get_by_role() and get_by_label() in Page Objects.
+    Supports both accessible Playwright Locators (e.g., get_by_role, get_by_label)
+    and string-based CSS/XPath selectors (including dynamic .format() templates).
     """
 
-    def __init__(self, page: Page, selector: str | Locator):
+    def __init__(self, page: Page, selector: str | Locator) -> None:
         self.page = page
-        self.selector = selector if isinstance(selector, str) else repr(selector)
-        self.locator = page.locator(selector) if isinstance(selector, str) else selector
+        self._raw_selector = selector
+        self.selector_repr = selector if isinstance(selector, str) else repr(selector)
+        self.locator: Locator = page.locator(selector) if isinstance(selector, str) else selector
 
     def __repr__(self) -> str:
-        return f"{self.__class__.__name__}(selector={self.selector!r})"
+        return f"{self.__class__.__name__}(selector={self.selector_repr!r})"
 
     def __iter__(self) -> Iterator[Locator]:
         return iter(self.locator.all())
@@ -38,33 +40,33 @@ class BaseElement:
     def elements(self) -> list[Locator]:
         return self.locator.all()
 
-    def is_enabled(self) -> bool:
-        return self.element.is_enabled()
-
     def click(self, **kwargs) -> None:
         self.element.click(**kwargs)
 
-    def wait_for_visible(self, timeout: int = 5000) -> Locator:
+    def is_enabled(self) -> bool:
+        return self.element.is_enabled()
+
+    def wait_for_visible(self, timeout: float = 5000) -> Locator:
         self.element.wait_for(state="visible", timeout=timeout)
         return self.element
 
-    def wait_for_clickability(self, timeout: int = 5000) -> Locator:
+    def wait_for_clickability(self, timeout: float = 5000) -> Locator:
         self.wait_for_visible(timeout=timeout)
         expect(self.element).to_be_enabled(timeout=timeout)
         return self.element
 
-    def is_clickable(self, timeout: int = 5000) -> bool:
+    def is_clickable(self, timeout: float = 5000) -> bool:
         try:
             self.wait_for_clickability(timeout=timeout)
             return True
-        except AssertionError:
+        except (AssertionError, PlaywrightTimeoutError):
             return False
 
-    def is_visible(self, timeout: int = 5000) -> bool:
+    def is_visible(self, timeout: float = 5000) -> bool:
         try:
             self.element.wait_for(state="visible", timeout=timeout)
             return True
-        except Exception:  # Playwright raises its timeout error when not visible
+        except PlaywrightTimeoutError:
             return False
 
     @property
@@ -74,15 +76,28 @@ class BaseElement:
     def get_attribute(self, name: str) -> str | None:
         return self.element.get_attribute(name)
 
+    def with_formatted_selector(self, *args: str, **kwargs: str) -> BaseElement:
+        """Return a new wrapper instance with a formatted string selector without mutating state."""
+        if not isinstance(self._raw_selector, str):
+            raise TypeError(
+                "with_formatted_selector() is only available for string-based CSS/XPath selectors."
+            )
+        formatted = self._raw_selector.format(*args, **kwargs)
+        return self.__class__(self.page, formatted)
+
     @contextmanager
-    def format(self, *args: str, **kwargs: str) -> Generator["BaseElement", None, None]:
-        if not isinstance(self.selector, str):
-            raise TypeError("format() is only available for string-based CSS/XPath selectors")
-        original_selector = self.selector
+    def format(self, *args: str, **kwargs: str) -> Iterator[BaseElement]:
+        """Context manager temporarily formatting a string selector on this instance."""
+        if not isinstance(self._raw_selector, str):
+            raise TypeError("format() is only available for string-based CSS/XPath selectors.")
+        original_selector = self._raw_selector
+        original_repr = self.selector_repr
+        original_locator = self.locator
+        formatted = original_selector.format(*args, **kwargs)
         try:
-            self.selector = original_selector.format(*args, **kwargs)
-            self.locator = self.page.locator(self.selector)
+            self.selector_repr = formatted
+            self.locator = self.page.locator(formatted)
             yield self
         finally:
-            self.selector = original_selector
-            self.locator = self.page.locator(self.selector)
+            self.selector_repr = original_repr
+            self.locator = original_locator

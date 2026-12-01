@@ -1,16 +1,23 @@
 from __future__ import annotations
-from playwright.sync_api import Page
+
 from urllib.parse import urljoin
+
+import allure
+from playwright.sync_api import Page
 
 
 class BasePage:
-    def __init__(self, page: Page, base_url: str = ""):
+    PATH: str = "/"
+
+    def __init__(self, page: Page, base_url: str = "") -> None:
         self.page = page
         self.base_url = base_url
 
-    def open(self, url: str):
-        if self.base_url and url.startswith("/"):
-            target = urljoin(self.base_url.rstrip("/") + "/", url.lstrip("/"))
+    @allure.step("Open URL path: {path}")
+    def open(self, path: str | None = None) -> None:
+        target_path = path if path is not None else self.PATH
+        if self.base_url and target_path.startswith("/"):
+            target = urljoin(self.base_url.rstrip("/") + "/", target_path.lstrip("/"))
         else:
-            target = url
+            target = target_path
         self.page.goto(target)
