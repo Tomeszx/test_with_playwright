@@ -14,7 +14,8 @@ class LoggedInPage(BasePage):
 
     def __init__(self, page: Page, base_url: str = "") -> None:
         super().__init__(page, base_url)
-        self.header_title = Element(page, page.get_by_role("heading", name="Logged In Successfully"))
+        header_locator = page.get_by_role("heading", name="Logged In Successfully")
+        self.header_title = Element(page, header_locator)
         self.content_text = Element(page, page.locator(".post-content"))
         self.logout_button = Button(page, page.get_by_role("link", name="Log out"))
 
