@@ -1,17 +1,44 @@
-name: UI tests
+name: UI Tests & Code Quality
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  pytest:
+  lint:
+    name: Lint (Ruff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies and run Ruff checks
+        run: |
+          uv sync
+          uv run ruff check .
+          uv run ruff format --check .
+
+  ui-tests:
+    name: Playwright E2E (${{ matrix.browser }})
+    needs: lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
     env:
       BASE_URL: https://practicetestautomation.com
       HEADLESS: "true"
@@ -20,28 +47,25 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-
       - name: Install uv
         uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
 
-      - name: Install dependencies
+      - name: Install Python and project dependencies
         run: uv sync
 
-      - name: Install Chromium and system dependencies
-        run: uv run playwright install --with-deps chromium
+      - name: Install Playwright browser (${{ matrix.browser }})
+        run: uv run playwright install --with-deps ${{ matrix.browser }}
 
-      - name: Run tests
-        run: uv run pytest -v
+      - name: Run pytest suite
+        run: uv run pytest -v --browser ${{ matrix.browser }}
 
-      - name: Upload test reports and failure artifacts
+      - name: Upload Allure results and failure artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-test-artifacts
+          name: playwright-artifacts-${{ matrix.browser }}
           path: |
             allure-results/
             artifacts/
