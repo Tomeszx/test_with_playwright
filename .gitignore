@@ -10,21 +10,23 @@ __pycache__/
 venv/
 env/
 
-# Test and coverage output
+# Test, linting, and coverage output
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 .coverage
 htmlcov/
 allure-results/
 allure-report/
 artifacts/
+test-results/
 
 # IDE and OS files
 .idea/
 .vscode/
 .DS_Store
+._*
 Thumbs.db
 
-# Logs
-*.log
-latest_logs/
-archived_logs/
+# Environment variables
+.env
