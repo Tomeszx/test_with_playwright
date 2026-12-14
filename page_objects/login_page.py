@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import allure
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Locator, Page, expect
 
-from model.elements import Button, Element, Input
 from page_objects.base_page import BasePage
 
 
@@ -12,10 +11,10 @@ class LoginPage(BasePage):
 
     def __init__(self, page: Page, base_url: str = "") -> None:
         super().__init__(page, base_url)
-        self.username_input = Input(page, page.get_by_label("Username"))
-        self.password_input = Input(page, page.get_by_label("Password"))
-        self.login_button = Button(page, page.get_by_role("button", name="Submit"))
-        self.error_message = Element(page, page.locator("#error"))
+        self.username_input: Locator = page.get_by_label("Username")
+        self.password_input: Locator = page.get_by_label("Password")
+        self.login_button: Locator = page.get_by_role("button", name="Submit")
+        self.error_message: Locator = page.locator("#error")
 
     @allure.step("Open Login Page")
     def open_login_page(self) -> LoginPage:
@@ -45,9 +44,9 @@ class LoginPage(BasePage):
 
     @allure.step("Verify error message is '{expected_text}'")
     def should_show_error(self, expected_text: str) -> None:
-        expect(self.error_message.locator).to_be_visible()
-        expect(self.error_message.locator).to_have_text(expected_text)
+        expect(self.error_message).to_be_visible()
+        expect(self.error_message).to_have_text(expected_text)
 
     @allure.step("Verify login form is still displayed")
     def should_stay_on_login_page(self) -> None:
-        expect(self.login_button.locator).to_be_visible()
+        expect(self.login_button).to_be_visible()

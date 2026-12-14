@@ -5,7 +5,7 @@
 ![Playwright](https://img.shields.io/badge/playwright-pytest-green.svg)
 ![Ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)
 
-A clean, maintainable Python UI test automation framework built with **Playwright**, **pytest**, **Allure**, and **uv**. It implements a layered **Page Object Model (POM)** with reusable element wrappers, accessible locators, automatic failure diagnostics (full-page screenshots + Playwright Traces), and cross-browser CI execution.
+A clean, maintainable Python UI test automation framework built with **Playwright**, **pytest**, **Allure**, and **uv**. It implements a layered **Page Object Model (POM)** with typed Playwright locators, automatic failure diagnostics (full-page screenshots + Playwright Traces), and cross-browser CI execution.
 
 ## Key Engineering Highlights
 
@@ -22,12 +22,6 @@ A clean, maintainable Python UI test automation framework built with **Playwrigh
 ├── .github/
 │   └── workflows/
 │       └── tests.yml              # Lint + Cross-browser CI pipeline
-├── model/
-│   └── elements/                  # Reusable typed wrappers around Playwright Locators
-│       ├── base_element.py
-│       ├── button.py
-│       ├── element.py
-│       └── input.py
 ├── page_objects/
 │   ├── base_page.py               # Shared navigation & Allure step helpers
 │   ├── login_page.py              # Login form interactions & error assertions
