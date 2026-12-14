@@ -16,7 +16,6 @@ class LoggedInPage(BasePage):
         self.header_title: Locator = page.get_by_role(
             "heading", name="Logged In Successfully"
         )
-        self.content_text: Locator = page.locator(".post-content")
         self.logout_button: Locator = page.get_by_role("link", name="Log out")
 
     @allure.step("Verify user is logged in successfully")

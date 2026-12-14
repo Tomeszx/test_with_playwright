@@ -17,20 +17,16 @@ class LoginPage(BasePage):
         self.error_message: Locator = page.locator("#error")
 
     @allure.step("Open Login Page")
-    def open_login_page(self) -> LoginPage:
+    def open_login_page(self) -> None:
         self.open(self.PATH)
-        return self
 
     @allure.step("Fill username: {username}")
-    def fill_username(self, username: str) -> LoginPage:
+    def fill_username(self, username: str) -> None:
         self.username_input.fill(username)
-        return self
 
     @allure.step("Fill password")
-    def fill_password(self, password: str) -> LoginPage:
-        # Intentionally omitting '{password}' from step title to prevent leaking secrets in reports
+    def fill_password(self, password: str) -> None:
         self.password_input.fill(password)
-        return self
 
     @allure.step("Click Submit button")
     def submit(self) -> None:

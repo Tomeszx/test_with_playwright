@@ -43,7 +43,8 @@ class TestAuthentication:
     @allure.severity(allure.severity_level.NORMAL)
     def test_login_with_empty_password(self, login_page: LoginPage) -> None:
         login_page.open_login_page()
-        login_page.fill_username(VALID_USER).submit()
+        login_page.fill_username(VALID_USER)
+        login_page.submit()
 
         login_page.should_stay_on_login_page()
         login_page.should_show_error("Your password is invalid!")
@@ -63,7 +64,8 @@ class TestAuthentication:
     @allure.severity(allure.severity_level.NORMAL)
     def test_login_with_empty_username(self, login_page: LoginPage) -> None:
         login_page.open_login_page()
-        login_page.fill_password(VALID_PASSWORD).submit()
+        login_page.fill_password(VALID_PASSWORD)
+        login_page.submit()
 
         login_page.should_stay_on_login_page()
         login_page.should_show_error("Your username is invalid!")
