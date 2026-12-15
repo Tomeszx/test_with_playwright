@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import os
 import warnings
 from pathlib import Path
@@ -44,7 +42,7 @@ def logged_in_page(page: Page, base_url: str) -> LoggedInPage:
 
 
 @pytest.hookimpl(hookwrapper=True)
-def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
+def pytest_runtest_makereport(item: pytest.Item):
     outcome = yield
     report = outcome.get_result()
     setattr(item, f"rep_{report.when}", report)
@@ -54,7 +52,6 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
 def collect_failure_artifacts(request: pytest.FixtureRequest, page: Page):
     ARTIFACTS_DIR.mkdir(exist_ok=True)
     page.context.tracing.start(screenshots=True, snapshots=True, sources=True)
-
     yield
 
     rep_setup = getattr(request.node, "rep_setup", None)
